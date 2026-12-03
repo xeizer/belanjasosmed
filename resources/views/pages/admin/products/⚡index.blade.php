@@ -177,6 +177,25 @@ new #[Layout('layouts::admin')] #[Title('Produk')] class extends Component
 
                     <button
                         type="button"
+                        x-data="copyProductLink"
+                        x-on:click="copy"
+                        data-copy-url="{{ route('products.show', $product->code) }}"
+                        data-copy-message="Link produk #{{ $product->code }} disalin.{{ $product->is_active ? '' : ' Produk ini nonaktif, pengunjung akan melihat 404.' }}"
+                        aria-label="Salin link produk #{{ $product->code }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-1.5 hover:bg-gray-50"
+                    >
+                        <svg x-show="! copied" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="9" y="9" width="11" height="11" rx="2" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                        </svg>
+                        <svg x-show="copied" x-cloak class="size-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+                        </svg>
+                        Salin link
+                    </button>
+
+                    <button
+                        type="button"
                         wire:click="toggleActive({{ $product->id }})"
                         wire:loading.attr="disabled"
                         wire:target="toggleActive({{ $product->id }})"

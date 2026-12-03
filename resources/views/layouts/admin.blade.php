@@ -104,6 +104,57 @@
             ></div>
         </div>
 
+        {{-- Tombol salin link produk; execCommand dipakai bila Clipboard API tidak tersedia (situs tanpa HTTPS). --}}
+        <script>
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('copyProductLink', () => ({
+                    copied: false,
+                    timer: null,
+                    async copy() {
+                        const { copyUrl, copyMessage } = this.$root.dataset;
+                        const isCopied = await this.write(copyUrl);
+
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: isCopied
+                                ? { message: copyMessage, type: 'success' }
+                                : { message: 'Link gagal disalin. Buka produk lalu salin dari alamat browser.', type: 'error' },
+                        }));
+
+                        if (! isCopied) {
+                            return;
+                        }
+
+                        this.copied = true;
+                        clearTimeout(this.timer);
+                        this.timer = setTimeout(() => this.copied = false, 2000);
+                    },
+                    async write(text) {
+                        try {
+                            await navigator.clipboard.writeText(text);
+
+                            return true;
+                        } catch {
+                            const textarea = document.createElement('textarea');
+                            textarea.value = text;
+                            textarea.setAttribute('readonly', '');
+                            textarea.style.position = 'fixed';
+                            textarea.style.opacity = '0';
+                            document.body.appendChild(textarea);
+                            textarea.select();
+
+                            try {
+                                return document.execCommand('copy');
+                            } catch {
+                                return false;
+                            } finally {
+                                textarea.remove();
+                            }
+                        }
+                    },
+                }));
+            });
+        </script>
+
         {{-- Ubah error request Livewire (sesi habis, akses ditolak, data hilang, error server, koneksi putus) menjadi toast.
              Saat APP_DEBUG aktif, popup debug bawaan Livewire tetap ditampilkan untuk memudahkan development. --}}
         <script>

@@ -46,6 +46,21 @@ class AdminProductManagementTest extends TestCase
             ->assertSee('2 link · 10 klik');
     }
 
+    public function test_index_offers_copy_link_for_active_and_inactive_products(): void
+    {
+        Product::factory()->create(['code' => 501]);
+        Product::factory()->inactive()->create(['code' => 502]);
+
+        $this->actingAs($this->admin)
+            ->get('/admin/products')
+            ->assertOk()
+            ->assertSee("Alpine.data('copyProductLink'", false)
+            ->assertSee('data-copy-url="'.route('products.show', 501).'"', false)
+            ->assertSee('data-copy-message="Link produk #501 disalin."', false)
+            ->assertSee('data-copy-url="'.route('products.show', 502).'"', false)
+            ->assertSee('data-copy-message="Link produk #502 disalin. Produk ini nonaktif, pengunjung akan melihat 404."', false);
+    }
+
     public function test_index_can_search_by_name_and_code(): void
     {
         Product::factory()->create(['code' => 777, 'name' => 'Sepatu Lari']);
