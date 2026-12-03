@@ -191,7 +191,7 @@ new #[Layout('layouts::admin')] #[Title('Produk')] class extends Component
                         <svg x-show="copied" x-cloak class="size-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
                         </svg>
-                        Salin link
+                        
                     </button>
 
                     <button
