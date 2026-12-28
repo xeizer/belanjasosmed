@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -9,6 +10,8 @@ use Tests\TestCase;
 
 class TrustedProxyTest extends TestCase
 {
+    use RefreshDatabase;
+
     private const string CLOUDFLARE_IP = '173.245.48.10';
 
     private const string CLOUDFLARE_IPV6 = '2606:4700::1111';

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AffiliateLinkRedirectController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImportTemplateController;
@@ -9,7 +10,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/cari', ProductSearchController::class)->name('products.search');
 
