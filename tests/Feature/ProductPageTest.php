@@ -136,7 +136,10 @@ class ProductPageTest extends TestCase
         Product::factory()->count(8)->sequence(fn ($sequence) => ['code' => 281 + $sequence->index])->create();
         Product::factory()->inactive()->create(['code' => 299]);
 
-        $response = $this->get('/product/280')->assertOk()->assertSee('Produk lainnya');
+        $response = $this->get('/product/280')
+            ->assertOk()
+            ->assertSee('Produk lainnya')
+            ->assertSee('rounded-full bg-shopee px-4 py-1.5', false);
 
         $otherCodes = $response->viewData('otherProducts')->pluck('code');
 

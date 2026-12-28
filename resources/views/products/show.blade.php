@@ -138,8 +138,12 @@
     </article>
 
     @if ($otherProducts->isNotEmpty())
-        <section class="mt-8" aria-labelledby="other-products">
-            <h2 id="other-products" class="mb-3 text-base font-bold">Produk lainnya</h2>
+        <section class="mt-10" aria-labelledby="other-products">
+            <div class="mb-4 flex items-center gap-3">
+                <span class="h-px flex-1 bg-shopee/40" aria-hidden="true"></span>
+                <h2 id="other-products" class="rounded-full bg-shopee px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm">Produk lainnya</h2>
+                <span class="h-px flex-1 bg-shopee/40" aria-hidden="true"></span>
+            </div>
             <div class="grid grid-cols-2 gap-3">
                 @foreach ($otherProducts as $otherProduct)
                     @include('partials.product-card', ['product' => $otherProduct])
