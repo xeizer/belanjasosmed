@@ -9,6 +9,11 @@ use Illuminate\View\View;
 class ProductController extends Controller
 {
     /**
+     * Number of other products suggested below the buy buttons.
+     */
+    public const int OTHER_PRODUCTS_COUNT = 6;
+
+    /**
      * Display the public product page with its affiliate links grouped by platform.
      *
      * Inactive products are hidden (404) from visitors but can be previewed by users
@@ -22,10 +27,17 @@ class ProductController extends Controller
 
         $product->load('affiliateLinks');
 
+        $otherProducts = Product::active()
+            ->whereKeyNot($product->getKey())
+            ->inRandomOrder()
+            ->limit(self::OTHER_PRODUCTS_COUNT)
+            ->get(['id', 'code', 'name', 'image_url', 'image_path']);
+
         return view('products.show', [
             'product' => $product,
             'canManageProduct' => $canManageProduct,
             'isInactivePreview' => ! $product->is_active,
+            'otherProducts' => $otherProducts,
             'linksByPlatform' => $product->affiliateLinks->groupBy(
                 fn ($affiliateLink) => $affiliateLink->platform->value
             ),

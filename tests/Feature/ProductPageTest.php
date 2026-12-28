@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\ProductController;
 use App\Models\AffiliateLink;
 use App\Models\Product;
 use App\Models\User;
@@ -63,7 +64,8 @@ class ProductPageTest extends TestCase
 
         $this->get('/product/220')
             ->assertOk()
-            ->assertDontSee('grid-cols-2', false)
+            ->assertSee('class="mt-5 grid gap-3"', false)
+            ->assertDontSee('mt-5 grid gap-3 grid-cols-2', false)
             ->assertSeeInOrder(['>Beli 1</span>', '>Beli 2</span>', '>Toko Resmi</span>'], false)
             ->assertSee('aria-label="Beli di Shopee · Beli 1"', false);
     }
@@ -102,6 +104,54 @@ class ProductPageTest extends TestCase
             ->assertOk()
             ->assertSee('href="https://example.com/besar.jpg"', false)
             ->assertSee('class="size-28 rounded-2xl', false);
+    }
+
+    public function test_share_buttons_link_to_the_product_page(): void
+    {
+        Product::factory()->create(['code' => 260, 'name' => 'Chili Oil']);
+        $productUrl = route('products.show', 260);
+
+        $this->get('/product/260')
+            ->assertOk()
+            ->assertSee('href="https://wa.me/?text='.rawurlencode("Chili Oil\n".$productUrl).'"', false)
+            ->assertSee('data-copy-url="'.$productUrl.'"', false)
+            ->assertSee('Bagikan ke WhatsApp')
+            ->assertSee('Salin link');
+    }
+
+    public function test_product_page_shows_search_form_without_shopping_info(): void
+    {
+        Product::factory()->create(['code' => 270]);
+
+        $this->get('/product/270')
+            ->assertOk()
+            ->assertDontSee('Info belanja')
+            ->assertSee('Cari kode produk lain')
+            ->assertSee('action="'.route('products.search').'"', false);
+    }
+
+    public function test_other_products_exclude_current_and_inactive_products(): void
+    {
+        Product::factory()->create(['code' => 280]);
+        Product::factory()->count(8)->sequence(fn ($sequence) => ['code' => 281 + $sequence->index])->create();
+        Product::factory()->inactive()->create(['code' => 299]);
+
+        $response = $this->get('/product/280')->assertOk()->assertSee('Produk lainnya');
+
+        $otherCodes = $response->viewData('otherProducts')->pluck('code');
+
+        $this->assertCount(ProductController::OTHER_PRODUCTS_COUNT, $otherCodes);
+        $this->assertNotContains(280, $otherCodes);
+        $this->assertNotContains(299, $otherCodes);
+    }
+
+    public function test_other_products_section_is_hidden_when_no_other_active_products(): void
+    {
+        Product::factory()->create(['code' => 290]);
+
+        $this->get('/product/290')
+            ->assertOk()
+            ->assertDontSee('Produk lainnya');
     }
 
     public function test_product_without_links_shows_unavailable_message(): void

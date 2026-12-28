@@ -113,5 +113,77 @@
                 @endforeach
             </div>
         @endif
+
+        @php($productUrl = route('products.show', $product->code))
+        <section class="mt-6" aria-labelledby="share-heading">
+            <h2 id="share-heading" class="mb-2 text-sm font-semibold text-gray-700">Bagikan produk ini</h2>
+            <div class="grid grid-cols-2 gap-2">
+                <a
+                    href="https://wa.me/?text={{ rawurlencode($product->name."\n".$productUrl) }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-green-600 px-3 py-2.5 text-sm font-semibold text-green-700 hover:bg-green-50"
+                >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.6.6-.9 1.4-.9 2.2 0 1 .6 2 .7 2.1.1.1 1.3 2 3.2 2.8 1.2.5 1.7.6 2.3.5.4-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1l-.4-.2Z"/></svg>
+                    Bagikan ke WhatsApp
+                </a>
+                <button
+                    type="button"
+                    data-copy-url="{{ $productUrl }}"
+                    onclick="copyProductLink(this)"
+                    class="flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >Salin link</button>
+            </div>
+        </section>
     </article>
+
+    @if ($otherProducts->isNotEmpty())
+        <section class="mt-8" aria-labelledby="other-products">
+            <h2 id="other-products" class="mb-3 text-base font-bold">Produk lainnya</h2>
+            <div class="grid grid-cols-2 gap-3">
+                @foreach ($otherProducts as $otherProduct)
+                    @include('partials.product-card', ['product' => $otherProduct])
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <section class="mt-8" aria-labelledby="search-heading">
+        <h2 id="search-heading" class="text-base font-bold">Cari kode produk lain</h2>
+        @include('partials.search-form')
+    </section>
+
+    {{-- Salin link produk; execCommand dipakai bila Clipboard API tidak tersedia. --}}
+    <script>
+        async function copyProductLink(button) {
+            const url = button.dataset.copyUrl;
+            let isCopied = false;
+
+            try {
+                await navigator.clipboard.writeText(url);
+                isCopied = true;
+            } catch {
+                const textarea = document.createElement('textarea');
+                textarea.value = url;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    isCopied = document.execCommand('copy');
+                } catch {
+                    isCopied = false;
+                }
+
+                textarea.remove();
+            }
+
+            const originalText = 'Salin link';
+            button.textContent = isCopied ? 'Tersalin \u2713' : 'Gagal menyalin';
+            clearTimeout(button.resetTimer);
+            button.resetTimer = setTimeout(() => button.textContent = originalText, 2000);
+        }
+    </script>
 @endsection
