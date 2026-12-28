@@ -73,4 +73,34 @@ class HomePageTest extends TestCase
             ->assertSee(Product::PLACEHOLDER_IMAGE_BASE_URL, false)
             ->assertSee('#400');
     }
+
+    public function test_header_search_icon_opens_modal_on_public_pages(): void
+    {
+        Product::factory()->create(['code' => 500]);
+
+        foreach (['/', '/product/500', '/halaman-tidak-ada'] as $url) {
+            $response = $this->get($url);
+            $html = $response->getContent();
+
+            $response->assertSee('data-search-open', false)
+                ->assertSee('aria-label="Cari produk"', false)
+                ->assertSee('<dialog', false)
+                ->assertSee('id="kode-modal"', false);
+
+            $this->assertSame(1, substr_count($html, 'id="kode-modal"'), "Duplicate modal input on {$url}");
+            $this->assertLessThanOrEqual(1, substr_count($html, 'id="kode"'), "Duplicate id=kode on {$url}");
+            $this->assertStringContainsString('action="'.route('products.search').'"', $html);
+        }
+    }
+
+    public function test_search_error_is_shown_once_on_home_not_inside_modal(): void
+    {
+        $html = $this->followingRedirects()
+            ->get('/cari?kode=555')
+            ->assertOk()
+            ->assertSee('Produk dengan kode 555 tidak ditemukan.')
+            ->getContent();
+
+        $this->assertSame(1, substr_count($html, 'Produk dengan kode 555 tidak ditemukan.'));
+    }
 }
